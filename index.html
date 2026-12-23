@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameCheck for GTA VI</title>
+<meta name="description" content="Estimate how your PC could run GTA VI: a likely FPS range, your weakest part and the cheapest upgrade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Noto+Kufi+Arabic:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--coral:#ff7a66;--ink:#1d1230;--paper:#fff;--soft:#ffe9e2;--teal:#00665f;--line:#1d123026;--mute:#5a4f6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Archivo,"Noto Kufi Arabic",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.08;font-weight:800;max-width:17ch;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.15;font-weight:800;margin-bottom:18px}
+h3{font-size:18px;margin-bottom:6px}
+a{color:var(--teal)}
+button,select{font:inherit;color:inherit;min-height:46px;border-radius:8px}
+button{cursor:pointer;border:2px solid var(--ink);background:transparent;font-weight:600;padding:6px 16px}
+button.go{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.top{background:var(--coral)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+header strong{font-size:20px;font-weight:800}
+.lead{margin:14px 0 26px;font-size:17px;max-width:60ch}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);border-radius:14px;overflow:hidden;background:var(--paper)}
+form{padding:clamp(18px,2.5vw,30px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+.w{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+select{width:100%;border:1.5px solid #1d123080;background:#fff;padding:0 10px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin:0}
+.chk input{width:22px;height:22px;accent-color:var(--teal)}
+.note{font-size:14px;color:var(--mute)}
+.res{background:var(--ink);color:#fff;padding:clamp(18px,2.5vw,30px);display:flex;flex-direction:column;gap:16px}
+.fps{font-size:clamp(54px,8vw,92px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.verdict{font-size:20px;font-weight:600;color:#ffd0c4}
+.road{direction:ltr;display:grid;gap:8px}
+.lane{position:relative;height:74px;background:#35284c;border-radius:6px;overflow:hidden}
+.lane::before{content:"";position:absolute;inset:auto 0 8px;border-top:3px dashed #ffffff50}
+.lane svg{position:absolute;left:0;top:38px;width:62px;height:28px}
+.lane span{position:absolute;left:12px;top:7px;font-size:14px;font-weight:600}
+[dir=rtl] .fps{text-align:right}[dir=rtl] #ram{direction:ltr;text-align:right}
+.warn{background:#ffd9a0;color:#3a2100;border-radius:8px;padding:10px 14px;font-size:15px}
+.warn p+p{margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}.res button{border-color:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:clamp(24px,4vw,56px)}
+.bar{margin-bottom:18px}.bar div{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.bar i{display:block;height:24px;border-radius:5px;background:var(--soft);margin-top:6px}.bar b{display:block;height:100%;border-radius:5px;background:var(--teal);transition:width .3s}
+.bar.weak b{background:#d43d28}
+.fix{padding:14px 0;border-top:1.5px solid var(--line)}.fix strong{display:block;font-size:18px}
+.soft{background:var(--soft)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:start;padding:10px 12px 10px 0;border-bottom:1.5px solid var(--line);font-variant-numeric:tabular-nums}
+[dir=rtl] th,[dir=rtl] td{padding:10px 0 10px 12px}
+.facts p{margin-bottom:12px;max-width:68ch}
+footer{background:var(--ink);color:#fff}footer p{max-width:75ch}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:430px){form{grid-template-columns:minmax(0,1fr)}th,td{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.bar b{transition:none}}
+</style>
+</head>
+<body>
+<div class="top band"><div class="in">
+<header><strong>FrameCheck</strong><button id="lang" type="button" lang="ar">العربية</button></header>
+<h1 data-t="h1">How would your PC run GTA VI?</h1>
+<p class="lead" data-t="lead">There is no PC version yet, so nobody can measure it. This tool starts from how the game runs on consoles and gives you an honest range, not a fake exact number.</p>
+<div class="tool">
+<form id="f">
+<div class="w"><label for="gpu" data-t="gpu">Graphics card</label><select id="gpu"></select></div>
+<div class="w"><button id="det" type="button" data-t="det">Find my graphics card</button> <p class="note" id="detmsg" role="status"></p></div>
+<div class="w"><label for="cpu" data-t="cpu">Processor</label><select id="cpu"></select></div>
+<div><label for="ram" data-t="ram">Memory (RAM)</label><select id="ram"><option value="8">8 GB</option><option value="16">16 GB</option><option value="32">32 GB +</option></select></div>
+<div><label for="disk" data-t="disk">Storage</label><select id="disk"><option value="ssd">SSD</option><option value="hdd" data-t="hdd">Hard disk (HDD)</option></select></div>
+<div><label for="res" data-t="res">Screen</label><select id="res"><option value="1080">1080p</option><option value="1440">1440p</option><option value="2160">4K</option></select></div>
+<div><label for="set" data-t="set">Graphics quality</label><select id="set"><option value="low" data-t="low">Low</option><option value="high" data-t="high">Like a console</option><option value="ultra" data-t="ultra">Ultra</option></select></div>
+<div><label for="up" data-t="up">Upscaling (DLSS, FSR)</label><select id="up"><option value="off" data-t="off">Off</option><option value="q" data-t="qual">On, quality</option><option value="p" data-t="perf">On, performance</option></select></div>
+<div><label for="goal" data-t="goal">FPS you want</label><select id="goal"><option>30</option><option>60</option><option>90</option></select></div>
+<label class="chk w"><input type="checkbox" id="lap"> <span data-t="lap">This is a laptop</span></label>
+</form>
+<section class="res" aria-live="polite">
+<p data-t="est">Estimated average FPS</p>
+<div class="fps" id="fps"></div>
+<p class="verdict" id="verdict"></p>
+<div class="road" aria-hidden="true"><div class="lane"><span id="l1" dir="auto"></span></div><div class="lane"><span>60 FPS</span></div></div>
+<p style="font-size:14px" data-t="road">The top car moves at your estimated FPS, up to 60. The one below moves at 60 FPS.</p>
+<div class="warn" id="warn"></div>
+<div class="acts"><button id="copy" type="button" data-t="copy">Copy link to this result</button></div>
+</section>
+</div></div></div>
+
+<section class="band"><div class="in two">
+<div><h2 id="weakh"></h2><div id="bars"></div><p class="note" data-t="barnote">Each bar shows the FPS that part could reach alone. The shorter bar holds your PC back.</p></div>
+<div><h2 id="fixh"></h2><div id="fixes"></div><p class="note" data-t="price">Prices are launch prices in US dollars, not today's prices in Qatar. Check that a new part fits your power supply and motherboard before you buy.</p></div>
+</div></section>
+
+<section class="band soft"><div class="in"><h2 data-t="cmp">The same PC on other screens</h2><div class="scroll"><table><thead><tr><th data-t="res">Screen</th><th data-t="low">Low</th><th data-t="high">Like a console</th><th data-t="ultra">Ultra</th></tr></thead><tbody id="tb"></tbody></table></div></div></section>
+
+<section class="band"><div class="in two facts">
+<div><h2 data-t="howh">Where the numbers come from</h2>
+<p data-t="how1">Digital Foundry found that the PS5 and Xbox Series X aim for 30 FPS at about 1440p, with drops in fast driving and crowds. That is our starting point.</p>
+<p data-t="how2">We compare your parts with console-level hardware, using Tom's Hardware test scores. Parts marked with * are our own estimates.</p>
+<p data-t="how3">The range is 25% each way, or 35% for laptops and parts marked *. Rockstar may make the PC version faster or slower than this.</p></div>
+<div><h2 data-t="nowh">What is known today</h2>
+<p data-t="now1">GTA VI is officially out only on PS5 and Xbox Series X/S. A PC date and PC requirements have not been announced. Last checked: 23 December 2026.</p>
+<p data-t="now2">Do not download "GTA VI for PC" files. They are not official, and security experts warn that they can carry malware.</p>
+<p><span data-t="src">Sources:</span> <a href="https://www.gta6track.com/news/gta-6-xbox-series-x-vs-ps5-digital-foundry">GTA6Track</a>, <a href="https://www.ggrecon.com/articles/gta-6-series-x-vs-ps5-digital-foundry/">GGRecon</a>, <a href="https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html">Tom's Hardware GPU</a>, <a href="https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html">Tom's Hardware CPU</a>, <a href="https://hypebeast.com/2026/12/take-two-confirms-grand-theft-auto-6-pc-release">Hypebeast</a></p></div>
+</div></section>
+<footer class="band"><div class="in"><p data-t="foot">FrameCheck is a fan-made tool. It is not connected to Rockstar Games or Take-Two Interactive. Grand Theft Auto is their trademark.</p></div></footer>
+
+<script id="model">
+// name, 1440p score (RTX 5090 = 100), VRAM GB, launch price USD if we recommend it (0 = no), estimated score?
+const GPU=`RTX 5090,100,32,1999
+RTX 5080,76.7,16,999
+RTX 5070 Ti,69.8,16,749
+RTX 5070,57.6,12,549
+RTX 5060 Ti 16GB,43.9,16,429
+RTX 5060 Ti 8GB,41,8,0
+RTX 5060,35.8,8,299
+RTX 5050,27.1,8,249
+RTX 4090,85.7,24,0
+RTX 4080 Super,70.9,16,0
+RTX 4080,70.3,16,0
+RTX 4070 Ti Super,62.1,16,0
+RTX 4070 Ti,58.6,12,0
+RTX 4070 Super,54.5,12,0
+RTX 4070,46.5,12,0
+RTX 4060 Ti 16GB,36.2,16,0
+RTX 4060 Ti 8GB,35.2,8,0
+RTX 4060,28.4,8,0
+RTX 3090 Ti,59.7,24,0
+RTX 3090,54.7,24,0
+RTX 3080 Ti,53.3,12,0
+RTX 3080,49,10,0
+RTX 3070 Ti,40,8,0
+RTX 3070,34.8,8,0
+RTX 3060 Ti,30.5,8,0
+RTX 3060 12GB,25,12,0
+RTX 3050,17.8,8,0
+RTX 2080 Ti,36,11,0,1
+RTX 2080 Super,31,8,0,1
+RTX 2070 Super,28,8,0,1
+RTX 2060,20,6,0,1
+GTX 1080 Ti,26,11,0,1
+GTX 1660 Super,15,6,0,1
+GTX 1650,9,4,0,1
+GTX 1060 6GB,11,6,0,1
+RX 9070 XT,69.7,16,599
+RX 9070,62.1,16,549
+RX 9060 XT 16GB,40.2,16,349
+RX 9060 XT 8GB,37.3,8,0
+RX 7900 XTX,73.1,24,0
+RX 7900 XT,64.6,20,0
+RX 7800 XT,50.7,16,0
+RX 7700 XT,43.4,12,0
+RX 7600 XT,30,16,0
+RX 7600,27.2,8,0
+RX 6950 XT,53.5,16,0
+RX 6900 XT,50.2,16,0
+RX 6800 XT,47.6,16,0
+RX 6750 XT,34.4,12,0
+RX 6700 XT,32.5,12,0
+RX 6650 XT,22.7,8,0
+RX 6600 XT,24.3,8,0
+RX 6600,20,8,0,1
+RX 5700 XT,26,8,0,1
+RX 580,10,8,0,1
+Arc B580,30.3,12,249
+Arc B570,26.5,10,0`.split('\n').map(l=>{const [n,s,v,p,e]=l.split(',');return{n,s:+s,v:+v,p:+p,e:!!e}});
+// name, 1080p gaming score (9850X3D = 100), launch price if recommended, estimated score?
+const CPU=`Ryzen 7 9850X3D,100,500
+Ryzen 7 9800X3D,97,480
+Ryzen 9 9950X3D,95.7,0
+Ryzen 9 9900X3D,86.9,0
+Ryzen 9 9950X,76.9,0
+Ryzen 7 9700X,74,0,1
+Ryzen 9 9900X,73.9,0
+Ryzen 5 9600X,72.6,280
+Ryzen 7 7800X3D,85.6,450
+Ryzen 9 7950X3D,83.9,0
+Ryzen 5 7600X3D,80.6,0
+Ryzen 9 7900X3D,77.1,0
+Ryzen 9 7950X,71,0
+Ryzen 7 7700X,70.6,0
+Ryzen 9 7900X,69.2,0
+Ryzen 5 7600X,67.3,0
+Ryzen 7 5800X3D,65,0,1
+Ryzen 7 5800X,53,0,1
+Ryzen 7 5700X,51,0,1
+Ryzen 5 5600X,50,0,1
+Ryzen 5 5600,49,0,1
+Ryzen 5 5500,40,0,1
+Ryzen 7 3700X,40,0,1
+Ryzen 5 3600,38,0,1
+Ryzen 5 2600,28,0,1
+Core Ultra 9 285K,71.8,0
+Core Ultra 7 270K Plus,77.5,0
+Core Ultra 7 265K,70.3,0
+Core Ultra 5 250K Plus,73.3,200
+Core Ultra 5 245K,67.1,0
+Core Ultra 5 225,62.5,0
+Core i9-14900K,78.2,0
+Core i7-14700K,76.4,0
+Core i5-14600K,72.8,0
+Core i5-14400,58,0
+Core i9-13900K,76.8,0
+Core i7-13700K,75.8,0
+Core i5-13600K,70.9,0
+Core i5-13400F,57,0,1
+Core i7-12700K,65.8,0
+Core i5-12600K,60.8,0
+Core i5-12400F,55,0,1
+Core i3-12100F,50,0,1
+Core i5-11400F,44,0,1
+Core i7-10700K,49,0,1
+Core i5-10400F,40,0,1
+Core i9-9900K,48,0,1
+Core i5-9400F,33,0,1
+Core i7-8700K,42,0,1
+Core i7-7700K,30,0,1`.split('\n').map(l=>{const [n,s,p,e]=l.split(',');return{n,s:+s,p:+p,e:!!e}});
+// Anchor: console-level GPU (score about 28) gives about 33 FPS at 1440p. Console-level CPU (about 32) gives about 36.
+const RES={1080:1.4,1440:1,2160:.52},SET={low:1.35,high:1,ultra:.75},UP={off:1,q:1.3,p:1.55};
+const needV=(r,s)=>({1080:8,1440:10,2160:12}[r]+(s==='ultra'?2:0)-(s==='low'?2:0));
+function calc(c){
+  const g=GPU.find(x=>x.n===c.gpu),p=CPU.find(x=>x.n===c.cpu),lap=c.lap;
+  let gf=33*g.s/28*RES[c.res]*SET[c.set]*UP[c.up]*(lap?.72:1);
+  const lowV=g.v<needV(c.res,c.set); if(lowV)gf*=.8;
+  const cf=36*p.s/32*(lap?.85:1)*(+c.ram<16?.7:1);
+  const mid=(gf**-4+cf**-4)**-.25, sp=lap||g.e||p.e?.35:.25;
+  const r=x=>x<20?Math.max(1,Math.round(x)):Math.round(x/5)*5;
+  return{gf,cf,mid,lo:r(mid*(1-sp)),hi:r(mid*(1+sp)),lowV,v:g.v,old:/^(GTX|RX 5)/.test(g.n)}
+}
+function fixes(c){
+  const goal=+c.goal,ok=x=>calc(x).mid>=goal,out={free:null,buy:null};
+  if(ok(c))return{done:true};
+  for(const set of [c.set,...(c.set==='ultra'?['high','low']:c.set==='high'?['low']:[])]){
+    for(const up of [c.up,...(c.up==='off'?['q','p']:c.up==='q'?['p']:[])]){const n={...c,set,up};if(ok(n)&&!out.free)out.free=n}}
+  if(c.lap)return out;
+  const b={...c,ram:Math.max(16,+c.ram)},ram=+c.ram<16;
+  if(ram&&ok(b)){out.buy={ram,cost:0,cfg:b};return out}
+  const worth=(list,n)=>{const now=list.find(x=>x.n===n).s;return[null,...list.filter(x=>x.p&&x.s>=now*1.15)]};
+  const G=worth(GPU,c.gpu),P=worth(CPU,c.cpu);
+  for(const g of G)for(const p of P){if(!g&&!p)continue;const n={...b,gpu:g?g.n:b.gpu,cpu:p?p.n:b.cpu},cost=(g?g.p:0)+(p?p.p:0);
+    if(ok(n)&&(!out.buy||cost<out.buy.cost))out.buy={ram,g,p,cost,cfg:n}}
+  return out
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id),K=['gpu','cpu','ram','disk','res','set','up','goal'];
+const EN={};document.querySelectorAll('[data-t]').forEach(e=>EN[e.dataset.t]=e.textContent);
+Object.assign(EN,{v0:'Probably not playable. Try the changes below.',v1:'Close to the console experience, around 30 FPS.',v2:'Playable, and smoother than on console.',v3:'Smooth. This PC looks ready.',yours:'Your PC',
+wG:'Your graphics card is the weak part',wC:'Your processor is the weak part',wB:'Your parts are well balanced',wM:'Your memory is the weak part',lapN:'These settings alone do not reach {g} FPS on this laptop. Try a lower screen resolution or a lower FPS target.',bG:'Graphics card',bC:'Processor',
+done:'You do not need to upgrade',doneT:'The middle of your estimate already reaches {g} FPS. Wait for real PC tests before you spend money.',
+fixh:'How to reach {g} FPS',free:'Free: change your settings',freeT:'Quality: {s}. Upscaling: {u}. Estimate: {r} FPS.',buy:'Cheapest upgrade',buyT:'Estimate with this change: {r} FPS.',cpuT:'A new processor may also need a new motherboard and memory.',ramU:'16 GB of memory',ramT:'The memory price is not included.',dInt:'Your browser reports built-in graphics ({n}), which are probably too weak for this game. If your PC also has a separate graphics card, choose it from the list.',none:'No single upgrade gets there',noneT:'Even new parts do not reach {g} FPS with these settings. Lower the quality or the screen resolution.',lapT:'Laptop parts usually cannot be replaced, so start with settings.',
+wait:'Do not buy yet. Wait for the official requirements.',
+wRam:'8 GB of memory is probably not enough. Plan for at least 16 GB.',wHdd:'The game will probably need an SSD. The consoles all use one.',wV:'{v} GB of graphics memory may be too little for this screen and quality.',wOld:'This is an older card without ray tracing hardware. The game may not support it.',wGen:'This is an estimate. Real results will only exist after a PC version comes out.',
+dOk:'Found: {n}. Browsers cannot see your processor or memory, so choose those yourself.',dNo:'Your browser reports "{n}", which is not in our list. Choose the closest card.',dNone:'Your browser hides the graphics card. Choose it from the list.',dLap:' We also marked this as a laptop.',copied:'Link copied',copyNo:'Copy the link from the address bar',title:'FrameCheck for GTA VI'});
+const AR={h1:'كيف ستعمل GTA VI على جهازك؟',lead:'لا توجد نسخة للكمبيوتر حتى الآن، لذلك لا يمكن لأحد قياس الأداء. تنطلق هذه الأداة من أداء اللعبة على أجهزة الكونسول وتعطيك نطاقًا تقديريًا صادقًا، لا رقمًا دقيقًا وهميًا.',gpu:'كرت الشاشة',det:'اكتشاف كرت الشاشة',cpu:'المعالج',ram:'الذاكرة (RAM)',disk:'التخزين',hdd:'قرص صلب (HDD)',res:'الشاشة',set:'جودة الرسوم',low:'منخفضة',high:'مثل الكونسول',ultra:'فائقة',up:'رفع الدقة (DLSS, FSR)',off:'متوقف',qual:'مفعّل، جودة',perf:'مفعّل، أداء',goal:'عدد الإطارات المطلوب',lap:'هذا جهاز محمول',est:'متوسط الإطارات المتوقع (FPS)',road:'السيارة العليا تتحرك بعدد الإطارات المتوقع لجهازك (حتى 60)، والسفلى بمعدل 60 إطارًا.',copy:'نسخ رابط هذه النتيجة',barnote:'يوضح كل شريط عدد الإطارات الذي يمكن لهذه القطعة بلوغه وحدها. الشريط الأقصر هو ما يحدّ من أداء جهازك.',price:'الأسعار هي أسعار الإطلاق بالدولار الأمريكي، وليست أسعار اليوم في قطر. تأكد من توافق القطعة مع مزود الطاقة واللوحة الأم قبل الشراء.',cmp:'الجهاز نفسه على شاشات أخرى',howh:'من أين تأتي الأرقام؟',how1:'وجد فريق Digital Foundry أن PS5 وXbox Series X يستهدفان 30 إطارًا بدقة تقارب 1440p، مع انخفاضات عند القيادة السريعة وفي الزحام. هذه هي نقطة البداية.',how2:'نقارن قطع جهازك بعتاد في مستوى الكونسول، اعتمادًا على نتائج اختبارات Tom\'s Hardware. القطع التي بجانبها * هي تقديرات منا.',how3:'النطاق 25% في كل اتجاه، أو 35% للأجهزة المحمولة والقطع التي بجانبها *. قد تكون نسخة الكمبيوتر أسرع أو أبطأ من ذلك.',nowh:'المعروف اليوم',now1:'لعبة GTA VI متاحة رسميًا فقط على PS5 وXbox Series X/S. لم يُعلن عن موعد نسخة الكمبيوتر ولا عن متطلباتها. آخر تحقق: 23 ديسمبر 2026.',now2:'لا تحمّل ملفات باسم «GTA VI للكمبيوتر». فهي غير رسمية، ويحذر خبراء الأمن من أنها قد تحتوي على برامج ضارة.',src:'المصادر:',foot:'FrameCheck أداة من صنع المعجبين، ولا علاقة لها بشركة Rockstar Games أو Take-Two Interactive. Grand Theft Auto علامة تجارية مملوكة لهما.',
+v0:'غالبًا لن تكون قابلة للعب. جرّب التغييرات أدناه.',v1:'قريبة من تجربة الكونسول، نحو 30 إطارًا.',v2:'قابلة للعب وأكثر سلاسة من الكونسول.',v3:'سلسة. يبدو أن جهازك جاهز.',yours:'جهازك',wG:'كرت الشاشة هو نقطة الضعف',wC:'المعالج هو نقطة الضعف',wB:'قطع جهازك متوازنة',wM:'الذاكرة هي نقطة الضعف',lapN:'لا تكفي هذه الإعدادات وحدها للوصول إلى {g} إطارًا على هذا الجهاز المحمول. جرّب دقة شاشة أقل أو هدفًا أقل.',bG:'كرت الشاشة',bC:'المعالج',done:'لا تحتاج إلى ترقية',doneT:'منتصف التقدير يصل بالفعل إلى {g} إطارًا. انتظر الاختبارات الحقيقية قبل إنفاق المال.',fixh:'كيف تصل إلى {g} إطارًا',free:'مجانًا: غيّر الإعدادات',freeT:'الجودة: {s}. رفع الدقة: {u}. التقدير: {r} إطارًا.',buy:'أرخص ترقية',buyT:'التقدير بعد هذا التغيير: {r} إطارًا.',cpuT:'قد يحتاج المعالج الجديد إلى لوحة أم وذاكرة جديدتين.',ramU:'ذاكرة 16 GB',ramT:'سعر الذاكرة غير محسوب.',dInt:'يُظهر المتصفح رسومات مدمجة ({n})، وهي غالبًا أضعف من أن تشغّل هذه اللعبة. إذا كان في جهازك كرت شاشة منفصل، فاختره من القائمة.',none:'لا توجد ترقية تكفي',noneT:'حتى القطع الجديدة لا تصل إلى {g} إطارًا بهذه الإعدادات. خفّض الجودة أو دقة الشاشة.',lapT:'لا يمكن عادةً استبدال قطع الأجهزة المحمولة، لذا ابدأ بالإعدادات.',wait:'لا تشترِ الآن. انتظر المتطلبات الرسمية.',wRam:'ذاكرة 8 GB لن تكفي غالبًا. خطط لـ 16 GB على الأقل.',wHdd:'ستحتاج اللعبة غالبًا إلى SSD، فكل أجهزة الكونسول تستخدمه.',wV:'ذاكرة الرسوم {v} GB قد تكون قليلة لهذه الشاشة والجودة.',wOld:'هذا كرت قديم لا يدعم تتبع الأشعة عتاديًا، وقد لا تدعمه اللعبة.',wGen:'هذا تقدير فقط. لن تتوفر نتائج حقيقية إلا بعد صدور نسخة الكمبيوتر.',dOk:'تم العثور على {n}. لا يمكن للمتصفح معرفة المعالج أو الذاكرة، لذا اخترهما بنفسك.',dNo:'يُظهر المتصفح "{n}" وهو غير موجود في قائمتنا. اختر أقرب كرت.',dNone:'المتصفح يخفي كرت الشاشة. اختره من القائمة.',dLap:' وحددنا أيضًا أنه جهاز محمول.',copied:'تم نسخ الرابط',copyNo:'انسخ الرابط من شريط العنوان',title:'FrameCheck للعبة GTA VI'};
+let lang='en',fpsNow=30;
+const t=(k,o={})=>(lang==='ar'?AR:EN)[k].replace(/\{(\w)\}/g,(_,x)=>o[x]).replace(/\d+ GB/g,m=>lang==='ar'?`\u2066${m}\u2069`:m);
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const range=r=>r.lo===r.hi?`${r.lo}`:`${r.lo}\u2013${r.hi}`,iso=s=>`\u2066${s}\u2069`;
+const fill=(s,list)=>{const g={};list.forEach(x=>{const k=/^(RTX|GTX)/.test(x.n)?'NVIDIA GeForce':/^RX/.test(x.n)?'AMD Radeon':/^Arc/.test(x.n)?'Intel Arc':/^Ryzen/.test(x.n)?'AMD Ryzen':'Intel Core';if(!g[k]){g[k]=el('optgroup');g[k].label=k;s.append(g[k])}const o=el('option',x.n+(x.e?' *':''));o.value=x.n;g[k].append(o)})};
+fill($('gpu'),GPU);fill($('cpu'),CPU);
+Object.entries({gpu:'RTX 3060 12GB',cpu:'Ryzen 5 5600X',ram:'16',disk:'ssd',res:'1080',set:'high',up:'off',goal:'60'}).forEach(([k,v])=>$(k).value=v);
+const q=new URLSearchParams(location.hash.slice(1));
+K.forEach(k=>{const v=q.get(k);if(v&&[...$(k).options].some(o=>o.value===v))$(k).value=v});
+$('lap').checked=q.get('lap')==='1';if(q.get('lang')==='ar')lang='ar';
+const read=()=>{const c={lap:$('lap').checked};K.forEach(k=>c[k]=$(k).value);return c};
+const setN={low:'low',high:'high',ultra:'ultra'},upN={off:'off',q:'qual',p:'perf'};
+function draw(){
+  const c=read(),r=calc(c),x=fixes(c);
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('lang').textContent=lang==='ar'?'English':'العربية';$('lang').lang=lang==='ar'?'en':'ar';
+  $('fps').textContent=range(r);fpsNow=r.mid;$('l1').textContent=`${t('yours')}: ${iso(`~${Math.round(r.mid)} FPS`)}`;
+  $('verdict').textContent=t(r.mid<25?'v0':r.mid<40?'v1':r.mid<57?'v2':'v3');
+  const w=[];if(+c.ram<16)w.push(t('wRam'));if(c.disk==='hdd')w.push(t('wHdd'));if(r.lowV)w.push(t('wV',{v:r.v}));if(r.old)w.push(t('wOld'));if(!w.length)w.push(t('wGen'));
+  $('warn').replaceChildren(...w.map(s=>el('p',s)));
+  const wk=r.gf<r.cf*.88?'G':r.cf<r.gf*.88?'C':'B',mx=Math.max(r.gf,r.cf);$('weakh').textContent=t(wk==='C'&&+c.ram<16?'wM':'w'+wk);
+  $('bars').replaceChildren(...[['G',r.gf,c.gpu],['C',r.cf,c.cpu]].map(([k,v,n])=>{const d=el('div',null,'bar'+(wk===k?' weak':'')),h=el('div');h.append(el('span',`${t('b'+k)}: ${iso(n)}`),el('span',iso(`~${Math.round(v)} FPS`)));const i=el('i'),b=el('b');b.style.width=v/mx*100+'%';i.append(b);d.append(h,i);return d}));
+  $('fixh').textContent=x.done?t('done'):t('fixh',{g:c.goal});
+  const F=(a,...p)=>{const d=el('div',null,'fix');d.append(el('strong',a),...p.map(s=>el('p',s)));return d},out=[];
+  if(x.done)out.push(el('p',t('doneT',{g:c.goal})));else{
+    if(x.free)out.push(F(t('free'),t('freeT',{s:t(setN[x.free.set]),u:t(upN[x.free.up]),r:iso(range(calc(x.free)))})));
+    if(c.lap)out.push(el('p',t('lapT')));
+    if(x.buy){const b=x.buy,n=[b.ram&&t('ramU'),b.g&&iso(b.g.n),b.p&&iso(b.p.n)].filter(Boolean).join(' + ');out.push(F(`${t('buy')}: ${n}${b.cost?' '+iso(`($${b.cost})`):''}`,t('buyT',{r:iso(range(calc(b.cfg)))}),...(b.ram?[t('ramT')]:[]),...(b.p?[t('cpuT')]:[]),t('wait')))}
+    else if(!x.free)out.push(c.lap?el('p',t('lapN',{g:c.goal})):F(t('none'),t('noneT',{g:c.goal})));
+  }
+  $('fixes').replaceChildren(...out);
+  $('tb').replaceChildren(...['1080','1440','2160'].map(s=>{const tr=el('tr');tr.append(el('th',s==='2160'?'4K':s+'p'),...['low','high','ultra'].map(q=>el('td',iso(range(calc({...c,res:s,set:q}))))));return tr}));
+  const h=new URLSearchParams();K.forEach(k=>h.set(k,c[k]));if(c.lap)h.set('lap','1');if(lang==='ar')h.set('lang','ar');history.replaceState(null,'','#'+h);
+}
+$('f').addEventListener('change',draw);$('f').addEventListener('submit',e=>e.preventDefault());
+$('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';$('detmsg').textContent='';draw()};
+$('copy').onclick=async()=>{let k='copied';try{await navigator.clipboard.writeText(location.href)}catch{k='copyNo'}$('copy').textContent=t(k);setTimeout(()=>$('copy').textContent=t('copy'),2500)};
+window.matchGPU=raw=>{const n=s=>s.toLowerCase().replace(/\(r\)|\(tm\)|geforce|radeon|intel|nvidia|amd/g,' ').replace(/\s+/g,' '),r=n(raw)+' ';
+  return GPU.map(g=>({g,k:n(g.n).replace(/ \d+gb/,'').trim()})).filter(x=>new RegExp('\\b'+x.k+'(?! ?(ti|super|xt|xtx|gre|m)\\b)').test(r)).sort((a,b)=>b.k.length-a.k.length||(r.includes(b.g.v+'gb')-r.includes(a.g.v+'gb'))||a.g.v-b.g.v)[0]?.g};
+$('det').onclick=()=>{let raw='';try{const g=document.createElement('canvas').getContext('webgl'),e=g.getExtension('WEBGL_debug_renderer_info');raw=g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||''}catch{}
+  const m=window.matchGPU(raw),lp=/laptop|mobile|max-q/i.test(raw);if(m){$('gpu').value=m.n;$('lap').checked=lp;draw()}
+  const nm=raw.replace(/^ANGLE \([^,]*, ?/,'').replace(/ ?(\(0x|Direct3D|OpenGL|,).*$/,'');
+  $('detmsg').textContent=m?t('dOk',{n:iso(m.n)})+(lp?t('dLap'):''):/Radeon\(TM\) (\w+ )?Graphics|Vega|UHD|HD Graphics|Iris/i.test(raw)?t('dInt',{n:iso(nm)}):raw&&!/^webkit webgl$/i.test(raw)?t('dNo',{n:iso(nm)}):t('dNone')};
+const car=c=>`<svg viewBox="0 0 62 28"><path d="M2 20v-6q0-3 5-4l8-1 8-7q2-1 5-1h11q3 0 6 2l7 6 6 2q3 1 3 5v4z" fill="${c}"/><path d="M20 9l6-5h6v5zM35 4h5l7 5H35z" fill="#1d1230"/><circle cx="14" cy="21" r="6" fill="#0c0716"/><circle cx="14" cy="21" r="2.5" fill="#cfc6dd"/><circle cx="48" cy="21" r="6" fill="#0c0716"/><circle cx="48" cy="21" r="2.5" fill="#cfc6dd"/></svg>`;
+const L=[...document.querySelectorAll('.lane')];L[0].insertAdjacentHTML('beforeend',car('#ff7a66'));L[1].insertAdjacentHTML('beforeend',car('#46c9bd'));
+const cars=L.map(l=>l.querySelector('svg')),still=matchMedia('(prefers-reduced-motion:reduce)');
+const place=(e,ms,f)=>{const w=L[0].clientWidth+70,s=Math.floor(ms/1000*f)/f;e.style.transform=`translateX(${(s*230)%w-66}px)`};
+const loop=ms=>{if(still.matches){cars.forEach(c=>c.style.transform='translateX(30px)')}else{place(cars[0],ms,Math.min(fpsNow,60));place(cars[1],ms,60)}requestAnimationFrame(loop)};
+draw();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
